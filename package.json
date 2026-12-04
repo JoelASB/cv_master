@@ -1,0 +1,16 @@
+{
+  "name": "cv-master",
+  "private": true,
+  "workspaces": ["shared", "CVMaster_BK", "CVMaster_FN"],
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w cvmaster_bk\" \"npm run dev -w cvmaster-fn\"",
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "npm run db:migrate -w cvmaster_bk",
+    "build": "npm run build -w cvmaster_bk && npm run build -w cvmaster-fn",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "npm run lint -w cvmaster-fn",
+    "test": "npm run test -w @cvmaster/shared && npm run test -w cvmaster_bk"
+  },
+  "devDependencies": { "concurrently": "^9.2.0", "typescript": "~5.9.3", "vitest": "^5.1.2" }
+}

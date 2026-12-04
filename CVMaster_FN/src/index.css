@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --color-tinta: #16242f;
+  --color-gris: #566572;
+  --color-linea: #c9d3db;
+  --color-archivo: #dfe7ed;
+  --color-azul: #1f5fd0;
+  --color-celeste: #e6effc;
+  --color-rojo: #b3261e;
+}
+
+@layer base {
+  body { @apply bg-archivo text-tinta font-sans antialiased; }
+  h1, h2 { text-wrap: balance; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-azul); outline-offset: 2px; }
+}
+
+@layer components {
+  .boton { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-linea bg-white px-4 py-2 text-sm font-semibold hover:border-tinta disabled:opacity-50; }
+  .boton-principal { @apply border-azul bg-azul text-white hover:border-tinta hover:bg-tinta; }
+  .boton-texto { @apply rounded px-2 py-1 text-sm font-semibold text-azul hover:bg-celeste; }
+  .boton-rojo { @apply text-rojo hover:bg-red-50; }
+  .campo { @apply w-full rounded-lg border border-linea bg-white px-3 py-2 text-base aria-invalid:border-rojo; }
+  .ficha { @apply rounded-2xl border border-linea bg-white p-5; }
+  .nuevo { @apply rounded-2xl border-2 border-dashed border-linea p-5 font-bold text-gris hover:border-azul hover:text-azul; }
+  .etiqueta { @apply rounded-full bg-celeste px-2.5 py-0.5 text-xs font-semibold text-azul; }
+}

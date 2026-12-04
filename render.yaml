@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: cv-master-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w cvmaster_bk
+    startCommand: npm run start:deploy -w cvmaster_bk
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_VERSION
+        value: 22.19.0
+      - key: DATABASE_URL
+        fromDatabase: { name: cv-master-db, property: connectionString }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+databases:
+  - name: cv-master-db
+    plan: free

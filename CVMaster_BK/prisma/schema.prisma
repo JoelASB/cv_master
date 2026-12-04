@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Plan {
+  GRATUITO
+  PREMIUM
+}
+
+enum TipoItem {
+  ESTUDIO
+  EXPERIENCIA
+  LOGRO
+  PROYECTO
+  HABILIDAD
+  IDIOMA
+  CERTIFICADO
+}
+
+enum VersionTexto {
+  GENERAL
+  TECNICA
+}
+
+enum EstadoEstudio {
+  EN_PROCESO
+  CONCLUIDO
+  EGRESADO
+  TITULADO
+}
+
+enum NivelIdioma {
+  BASICO
+  INTERMEDIO
+  AVANZADO
+  NATIVO
+}
+
+model Usuario {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String
+  plan         Plan          @default(GRATUITO)
+  creadoEn     DateTime      @default(now())
+  perfil       Perfil?
+  estudios     Estudio[]
+  experiencias Experiencia[]
+  logros       Logro[]
+  proyectos    Proyecto[]
+  habilidades  Habilidad[]
+  idiomas      Idioma[]
+  certificados Certificado[]
+  cvs          Cv[]
+
+  @@map("usuarios")
+}
+
+model Perfil {
+  usuarioId     String  @id
+  usuario       Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  nombre        String
+  titular       String  @default("")
+  emailContacto String  @default("")
+  telefono      String  @default("")
+  ciudad        String  @default("")
+  linkedin      String  @default("")
+  github        String  @default("")
+  web           String  @default("")
+  /// [{ sector, texto }]
+  resumenes     Json    @default("[]")
+
+  @@map("perfil")
+}
+
+// Las fechas son "AAAA-MM": en un CV no se usa el día.
+model Estudio {
+  id          String        @id @default(uuid())
+  usuarioId   String
+  usuario     Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  institucion String
+  carrera     String
+  estado      EstadoEstudio
+  inicio      String
+  fin         String        @default("")
+  creadoEn    DateTime      @default(now())
+
+  @@index([usuarioId])
+  @@map("estudios")
+}
+
+model Experiencia {
+  id          String   @id @default(uuid())
+  usuarioId   String
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  empresa     String
+  puesto      String
+  inicio      String
+  fin         String   @default("")
+  descripcion String   @default("")
+  creadoEn    DateTime @default(now())
+  logros      Logro[]
+
+  @@index([usuarioId])
+  @@map("experiencias")
+}
+
+model Logro {
+  id            String      @id @default(uuid())
+  usuarioId     String
+  usuario       Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  experienciaId String
+  experiencia   Experiencia @relation(fields: [experienciaId], references: [id], onDelete: Cascade)
+  textoGeneral  String
+  /// Se usará en la interfaz en la fase 2
+  textoTecnico  String      @default("")
+  creadoEn      DateTime    @default(now())
+
+  @@index([usuarioId])
+  @@index([experienciaId])
+  @@map("logros")
+}
+
+model Proyecto {
+  id          String   @id @default(uuid())
+  usuarioId   String
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  nombre      String
+  descripcion String   @default("")
+  tecnologias String[]
+  urlRepo     String   @default("")
+  urlDemo     String   @default("")
+  creadoEn    DateTime @default(now())
+
+  @@index([usuarioId])
+  @@map("proyectos")
+}
+
+model Habilidad {
+  id        String   @id @default(uuid())
+  usuarioId String
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  nombre    String
+  etiquetas String[]
+  creadoEn  DateTime @default(now())
+
+  @@index([usuarioId])
+  @@map("habilidades")
+}
+
+model Idioma {
+  id        String      @id @default(uuid())
+  usuarioId String
+  usuario   Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  idioma    String
+  nivel     NivelIdioma
+  creadoEn  DateTime    @default(now())
+
+  @@index([usuarioId])
+  @@map("idiomas")
+}
+
+model Certificado {
+  id          String   @id @default(uuid())
+  usuarioId   String
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  nombre      String
+  institucion String
+  nivel       String   @default("")
+  fecha       String
+  etiqueta    String   @default("")
+  enlace      String   @default("")
+  creadoEn    DateTime @default(now())
+
+  @@index([usuarioId])
+  @@map("certificados")
+}
+
+model Cv {
+  id            String   @id @default(uuid())
+  usuarioId     String
+  usuario       Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  nombre        String
+  sector        String
+  plantilla     String   @default("CLASICA")
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @default(now()) @updatedAt
+  items         CvItem[]
+
+  @@index([usuarioId])
+  @@map("cvs")
+}
+
+/// Tabla clave: el CV enlaza ítems del perfil, no los copia.
+/// itemId apunta a distintas tablas según `tipo`, así que no puede ser clave
+/// foránea: la API valida al guardar y limpia al eliminar (ver src/crud.ts).
+model CvItem {
+  cvId    String
+  cv      Cv           @relation(fields: [cvId], references: [id], onDelete: Cascade)
+  tipo    TipoItem
+  itemId  String
+  orden   Int
+  version VersionTexto @default(GENERAL)
+
+  @@id([cvId, tipo, itemId])
+  @@index([tipo, itemId])
+  @@map("cv_items")
+}
