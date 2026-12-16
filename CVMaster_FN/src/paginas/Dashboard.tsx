@@ -23,7 +23,7 @@ export function Dashboard() {
         return (
           <>
             <header className="mb-10 flex flex-wrap items-center gap-6">
-              <span aria-hidden className="grid size-24 shrink-0 place-items-center rounded-full bg-tinta text-3xl font-extrabold text-white">
+              <span aria-hidden className="grid size-24 shrink-0 place-items-center rounded-full bg-tinta text-3xl font-extrabold text-papel">
                 {iniciales(d.perfil.nombre)}
               </span>
               <div className="min-w-0 flex-1 basis-64 wrap-anywhere">

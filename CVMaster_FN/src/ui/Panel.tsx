@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { guardarSesion, useSesion } from '../lib/api.ts'
 import { iniciales } from '../lib/textos.ts'
+import { InterruptorTema } from './InterruptorTema.tsx'
 
 const MENU = [
   { grupo: 'General', enlaces: [['/', 'Dashboard'], ['/cvs', 'Mis CVs']] },
@@ -37,7 +38,7 @@ export function Panel() {
                     end={ruta === '/'}
                     onClick={() => setAbierto(false)}
                     className={({ isActive }) =>
-                      `block rounded-lg px-3 py-2 font-bold -outline-offset-2 md:rounded-r-none ${isActive ? 'bg-white text-azul' : 'hover:bg-white/50'}`
+                      `block rounded-lg px-3 py-2 font-bold -outline-offset-2 md:rounded-r-none ${isActive ? 'bg-papel text-azul' : 'hover:bg-papel/50'}`
                     }
                   >
                     {texto}
@@ -46,8 +47,9 @@ export function Panel() {
               </div>
             ))}
           </nav>
-          <div className="mt-6 flex items-center gap-3 px-3 md:mt-auto md:pt-6">
-            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-tinta text-sm font-bold text-white">
+          <InterruptorTema className="mt-6 self-start px-3 md:mt-auto md:pt-6" />
+          <div className="mt-4 flex items-center gap-3 px-3">
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-tinta text-sm font-bold text-papel">
               {iniciales(usuario?.nombre ?? '')}
             </span>
             <div className="min-w-0">
@@ -59,7 +61,7 @@ export function Panel() {
           </div>
         </div>
       </aside>
-      <main className="min-w-0 grow bg-white p-4 sm:p-8 md:my-3 md:mr-3 md:rounded-2xl lg:p-10">
+      <main className="min-w-0 grow bg-papel p-4 sm:p-8 md:my-3 md:mr-3 md:rounded-2xl lg:p-10">
         <div className="mx-auto max-w-6xl">
           <Outlet />
         </div>

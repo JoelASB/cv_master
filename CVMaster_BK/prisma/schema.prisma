@@ -34,6 +34,12 @@ enum EstadoEstudio {
   TITULADO
 }
 
+/// RESPALDO: certificado o constancia. VISTA: imagen o PDF que se muestra en la tarjeta.
+enum RolDocumento {
+  RESPALDO
+  VISTA
+}
+
 enum NivelIdioma {
   BASICO
   INTERMEDIO
@@ -56,6 +62,7 @@ model Usuario {
   idiomas      Idioma[]
   certificados Certificado[]
   cvs          Cv[]
+  documentos   Documento[]
 
   @@map("usuarios")
 }
@@ -209,4 +216,25 @@ model CvItem {
   @@id([cvId, tipo, itemId])
   @@index([tipo, itemId])
   @@map("cv_items")
+}
+
+// Archivos subidos por el usuario. Se guardan en la base (no en el disco del
+// servidor, que en Render se borra en cada despliegue). Como cv_items, apuntan
+// a varias tablas con tipo + itemId: la API valida al subir y limpia al borrar.
+model Documento {
+  id        String       @id @default(uuid())
+  usuarioId String
+  usuario   Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tipo      TipoItem
+  itemId    String
+  rol       RolDocumento
+  nombre    String
+  mime      String
+  tamano    Int
+  datos     Bytes
+  creadoEn  DateTime     @default(now())
+
+  @@unique([tipo, itemId, rol])
+  @@index([usuarioId])
+  @@map("documentos")
 }

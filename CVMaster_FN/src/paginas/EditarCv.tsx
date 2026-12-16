@@ -154,7 +154,7 @@ function Editor({ maestro: inicial, cv }: { maestro: Maestro; cv?: Cv }) {
         ))}
 
         {error && <Aviso>{error}</Aviso>}
-        <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-linea bg-white py-4">
+        <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-linea bg-papel py-4">
           <button className="boton boton-principal" disabled={isSubmitting}>{cv ? 'Guardar CV' : 'Crear CV'}</button>
           <button type="button" className="boton" onClick={descargar}>Descargar PDF</button>
           <span role="status" className="text-sm text-gris">

@@ -143,4 +143,57 @@ describe.skipIf(!url)('API', { timeout: 20_000 }, () => {
     expect((await pedir('put', '/perfil', nuevo)).body).toEqual(nuevo)
     expect((await pedir('get', '/dashboard')).body.avance.porcentaje).toBe(25)
   })
+
+  it('sube, reemplaza, sirve y limpia documentos', async () => {
+    const a = await usuario()
+    const b = await usuario()
+    const est = (await a.pedir('post', '/estudios', { institucion: 'UNI', carrera: 'Sistemas', estado: 'EN_PROCESO', inicio: '2020-03', fin: '' })).body
+    const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da6364f8ffbf1e0005fe02fe0d4c8b8f0000000049454e44ae426082', 'hex')
+    const pdf = Buffer.from('%PDF-1.4 prueba')
+    const subir = (u: typeof a, ruta: string, datos: Buffer, nombre: string) =>
+      request(app).put('/api/documentos' + ruta).set('Authorization', `Bearer ${u.registro.token}`).attach('archivo', datos, nombre)
+
+    // El tipo se detecta por el contenido, no por el nombre
+    expect((await subir(a, `/estudios/${est.id}/VISTA`, Buffer.from('<svg onload=alert(1)>'), 'x.png')).status).toBe(415)
+    expect((await subir(a, `/estudios/${est.id}/OTRO`, png, 'x.png')).status).toBe(404)
+    expect((await subir(a, `/logros/${est.id}/VISTA`, png, 'x.png')).status).toBe(404)
+    expect((await subir(b, `/estudios/${est.id}/VISTA`, png, 'x.png')).status).toBe(404) // ítem ajeno
+    expect((await subir(a, `/estudios/${est.id}/VISTA`, Buffer.alloc(9 * 1024 * 1024), 'grande.pdf')).status).toBe(413)
+
+    const v1 = await subir(a, `/estudios/${est.id}/VISTA`, png, 'título ñ.png')
+    expect(v1.status).toBe(201)
+    expect(v1.body).toMatchObject({ tipo: 'ESTUDIO', itemId: est.id, rol: 'VISTA', mime: 'image/png', nombre: 'título ñ.png' })
+    const v2 = await subir(a, `/estudios/${est.id}/VISTA`, pdf, '../../constancia.pdf')
+    expect(v2.body).toMatchObject({ mime: 'application/pdf', nombre: 'constancia.pdf' })
+    expect((await subir(a, `/estudios/${est.id}/RESPALDO`, pdf, 'c.pdf')).status).toBe(201)
+
+    const lista = (await a.pedir('get', '/documentos')).body
+    expect(lista).toHaveLength(2) // el reemplazo no deja el anterior
+    expect(JSON.stringify(lista)).not.toContain('datos')
+    expect((await b.pedir('get', '/documentos')).body).toEqual([])
+
+    const archivo = await a.pedir('get', `/documentos/${v2.body.id}`).buffer(true)
+    expect(archivo.status).toBe(200)
+    expect(archivo.headers['content-type']).toBe('application/pdf')
+    expect(archivo.headers['x-content-type-options']).toBe('nosniff')
+    expect(Buffer.compare(archivo.body, pdf)).toBe(0)
+    expect((await b.pedir('get', `/documentos/${v2.body.id}`)).status).toBe(404)
+    expect((await b.pedir('delete', `/documentos/${v2.body.id}`)).status).toBe(404)
+
+    expect((await a.pedir('delete', `/documentos/${v2.body.id}`)).status).toBe(204)
+    expect((await a.pedir('delete', `/estudios/${est.id}`)).status).toBe(204)
+    expect((await a.pedir('get', '/documentos')).body).toEqual([])
+  })
+
+  it('la lectura con IA valida el archivo y avisa si no está configurada', async () => {
+    const { registro } = await usuario()
+    const leer = (ruta: string, datos: Buffer) =>
+      request(app).post('/api/ia' + ruta).set('Authorization', `Bearer ${registro.token}`).attach('archivo', datos, 'x.pdf')
+    expect((await request(app).get('/api/ia')).status).toBe(401)
+    expect((await leer('/logros', Buffer.from('%PDF-1.4'))).status).toBe(404)
+    expect((await request(app).post('/api/ia/estudios').set('Authorization', `Bearer ${registro.token}`)).status).toBe(400)
+    if (!(await request(app).get('/api/ia').set('Authorization', `Bearer ${registro.token}`)).body.disponible) {
+      expect((await leer('/estudios', Buffer.from('%PDF-1.4'))).status).toBe(503)
+    }
+  })
 })

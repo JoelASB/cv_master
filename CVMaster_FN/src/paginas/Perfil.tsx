@@ -90,7 +90,7 @@ function FormPerfil({ perfil }: { perfil: DatosPerfil }) {
         )}
       </section>
       {error && <Aviso>{error}</Aviso>}
-      <div className="sticky bottom-0 flex items-center gap-4 border-t border-linea bg-white py-4">
+      <div className="sticky bottom-0 flex items-center gap-4 border-t border-linea bg-papel py-4">
         <button className="boton boton-principal" disabled={isSubmitting}>Guardar perfil</button>
         <span role="status" className="text-sm text-gris">{isDirty ? 'Hay cambios sin guardar' : guardado ? 'Perfil guardado' : ''}</span>
       </div>

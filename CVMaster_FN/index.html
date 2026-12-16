@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Registra tu información una vez y arma un CV para cada postulación." />
     <title>CV-MASTER</title>
+    <script>
+      // Antes de pintar, para que el modo oscuro no parpadee en claro (ver src/lib/tema.ts)
+      try {
+        var t = localStorage.getItem('cv-master:tema')
+        if (t === 'oscuro' || (t !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.classList.add('oscuro')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

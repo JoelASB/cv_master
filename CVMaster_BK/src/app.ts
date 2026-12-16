@@ -4,7 +4,9 @@ import { auth, protegido } from './auth.ts'
 import { config } from './config.ts'
 import { crud, RECURSOS } from './crud.ts'
 import { cvs } from './cvs.ts'
+import { documentos } from './documentos.ts'
 import { ErrorApi, manejarErrores, noEncontrado } from './errores.ts'
+import { ia } from './ia.ts'
 import { perfil } from './perfil.ts'
 
 export const app = express()
@@ -39,6 +41,8 @@ app.get('/api/salud', (_req, res) => {
 app.use('/api/auth', auth)
 app.use('/api', protegido, perfil) // desde aquí todo exige sesión
 app.use('/api/cvs', cvs)
+app.use('/api/documentos', documentos)
+app.use('/api/ia', ia)
 for (const r of RECURSOS) app.use(`/api/${r.ruta}`, crud(r))
 
 app.use(() => {

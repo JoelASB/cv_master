@@ -19,10 +19,20 @@ Necesitas Node 22.12 o superior y Docker Desktop abierto (o tu propio PostgreSQL
 1. `npm install`
 2. Si no existe `CVMaster_BK/.env`, copia `.env.example` con ese nombre y completa `JWT_SECRET`.
 3. `npm run db:up` levanta PostgreSQL en Docker.
-4. `npm run db:migrate` crea las 11 tablas.
+4. `npm run db:migrate` crea las tablas.
 5. `npm run dev` inicia la API (puerto 4000) y la web: <http://localhost:5173>
 
 Los días siguientes basta con `npm run db:up` y `npm run dev`.
+
+### Lectura de documentos con IA (opcional)
+
+El botón «Completar con IA» lee el certificado o constancia subido y rellena el formulario usando Gemini. Sin configurarlo, todo lo demás funciona y el botón no aparece. Para activarlo:
+
+1. Crea una clave en Google AI Studio: <https://aistudio.google.com/apikey>
+2. En `CVMaster_BK/.env` descomenta `GEMINI_API_KEY` y pégala ahí.
+3. Reinicia la API.
+
+Si Google retira el modelo, cambia `GEMINI_MODELO`. Hay un límite de 30 lecturas por usuario y hora.
 
 ## Otros comandos
 
@@ -46,5 +56,7 @@ Para las pruebas de API, una sola vez:
 
 - `cv_items` guarda referencias, no copias. Como apunta a varias tablas no puede tener clave foránea: la API valida al guardar y limpia al eliminar.
 - La vista previa es el mismo PDF que se descarga. Incrusta DejaVu Sans: cubre latino, griego, cirílico y símbolos, pero no emojis en color ni chino o japonés.
+- Los archivos (certificados, constancias e imágenes de tarjeta) se guardan en PostgreSQL, tabla `documentos`, hasta 8 MB cada uno. No van al disco del servidor porque Render lo borra en cada despliegue. Si crecen mucho, se pueden mover a Cloudinary o Supabase Storage sin cambiar la interfaz.
+- El tipo de archivo se reconoce por su contenido, no por su extensión. Se aceptan PDF e imágenes; SVG no, porque puede llevar código.
 - Prisma está fijado en la versión 7; la 8 aún es release candidate.
 - Las columnas para versiones de texto (técnica o general) ya existen; su interfaz es de la fase 2.

@@ -1,16 +1,20 @@
 import { experienciaSchema, logroSchema, periodo, type Experiencia as Exp, type Logro } from '@cvmaster/shared'
 import { useState } from 'react'
 import { api, useLista } from '../lib/api.ts'
+import { docsDe, useDocumentos } from '../lib/documentos.ts'
 import { BotonBorrar, Cabecera, Carga } from '../ui/basicos.tsx'
+import { VerRespaldo, Vista } from '../ui/Documentos.tsx'
 import { Formulario } from '../ui/Formulario.tsx'
 
 export function Experiencia() {
   const exps = useLista<Exp>('/experiencias')
   const logros = useLista<Logro>('/logros')
+  const docs = useDocumentos()
   const [elegida, setElegida] = useState('')
   const [editando, setEditando] = useState<Exp | 'nuevo' | null>(null)
   const [logro, setLogro] = useState<Logro | 'nuevo' | null>(null)
   const actual = exps.datos?.find((e) => e.id === elegida) ?? exps.datos?.[0]
+  const d = actual ? docsDe(docs.datos, 'EXPERIENCIA', actual.id) : {}
 
   return (
     <>
@@ -40,10 +44,12 @@ export function Experiencia() {
             {actual && (
               <article className="ficha min-w-0 self-start wrap-anywhere sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                  {d.VISTA && <Vista doc={d.VISTA} className="h-28 w-22 shrink-0 rounded-lg border border-linea" />}
+                  <div className="min-w-0 grow">
                     <h2 className="text-2xl font-extrabold">{actual.empresa}</h2>
                     <p>{actual.puesto}</p>
                     <p className="text-gris">{periodo(actual.inicio, actual.fin)}</p>
+                    <VerRespaldo doc={d.RESPALDO} texto="Ver constancia de trabajo" />
                   </div>
                   <div className="flex">
                     <button type="button" className="boton-texto" aria-label={`Editar ${actual.empresa}`} onClick={() => setEditando(actual)}>Editar</button>
@@ -96,8 +102,13 @@ export function Experiencia() {
             { nombre: 'fin', label: 'Hasta', tipo: 'mes', ayuda: 'Vacío si sigues ahí' },
             { nombre: 'descripcion', label: 'Descripción (opcional)', tipo: 'largo' },
           ]}
+          documentos={{
+            ruta: 'experiencias',
+            respaldo: 'Constancia o certificado de trabajo',
+            actuales: editando === 'nuevo' ? {} : docsDe(docs.datos, 'EXPERIENCIA', editando.id),
+          }}
           alCerrar={() => setEditando(null)}
-          alGuardar={(e) => { setElegida(e.id); exps.recargar() }}
+          alGuardar={(e) => { setElegida(e.id); exps.recargar(); docs.recargar() }}
         />
       )}
       {logro && actual && (

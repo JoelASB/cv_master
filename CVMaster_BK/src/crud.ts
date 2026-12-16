@@ -94,6 +94,7 @@ export function crud({ tipo, modelo, crear, editar = crear, orden }: Recurso) {
           OR: [{ tipo, itemId: id }, { tipo: 'LOGRO', itemId: { in: logros.map((l) => l.id) } }],
         },
       })
+      await tx.documento.deleteMany({ where: { usuarioId: uid, tipo, itemId: id } })
     })
     res.status(204).end()
   })

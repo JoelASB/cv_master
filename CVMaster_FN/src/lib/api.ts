@@ -45,22 +45,24 @@ export const useSesion = () => useSyncExternalStore(suscribir, () => actual)
 // --- Peticiones ---
 export const mensaje = (e: unknown) => (e instanceof Error ? e.message : 'Ocurrió un error')
 
-async function pedir<T>(metodo: string, ruta: string, body?: unknown): Promise<T> {
+async function pedir<T>(metodo: string, ruta: string, body?: unknown, como: 'json' | 'blob' = 'json'): Promise<T> {
   const token = actual?.token
   let r: Response
   try {
     r = await fetch(BASE + ruta, {
       method: metodo,
       headers: {
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        // FormData lleva su propio Content-Type (multipart con separador)
+        ...(body !== undefined && !(body instanceof FormData) && { 'Content-Type': 'application/json' }),
         ...(token && { Authorization: `Bearer ${token}` }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
     })
   } catch {
     throw new Error('No hay conexión con el servidor. Inténtalo de nuevo.')
   }
   if (r.status === 204) return undefined as T
+  if (r.ok && como === 'blob') return (await r.blob()) as T
   const datos = await r.json().catch(() => null)
   if (!r.ok || datos === null) {
     // Solo si el rechazo corresponde al token que sigue activo
@@ -75,6 +77,13 @@ export const api = {
   post: <T>(ruta: string, body: unknown) => pedir<T>('POST', ruta, body),
   put: <T>(ruta: string, body: unknown) => pedir<T>('PUT', ruta, body),
   borrar: (ruta: string) => pedir<void>('DELETE', ruta),
+  /** Envía un archivo como multipart en el campo `archivo`. */
+  subir: <T>(metodo: 'POST' | 'PUT', ruta: string, archivo: Blob, nombre: string) => {
+    const f = new FormData()
+    f.append('archivo', archivo, nombre)
+    return pedir<T>(metodo, ruta, f)
+  },
+  blob: (ruta: string) => pedir<Blob>('GET', ruta, undefined, 'blob'),
 }
 
 export async function cargarMaestro(): Promise<Maestro> {

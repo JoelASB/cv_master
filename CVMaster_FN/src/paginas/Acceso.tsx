@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 import { api, guardarSesion, mensaje } from '../lib/api.ts'
 import { useTitulo } from '../lib/pantalla.ts'
 import { Aviso, Campo } from '../ui/basicos.tsx'
+import { InterruptorTema } from '../ui/InterruptorTema.tsx'
 
 export function Acceso({ modo }: { modo: 'login' | 'registro' }) {
   const nuevo = modo === 'registro'
@@ -27,7 +28,8 @@ export function Acceso({ modo }: { modo: 'login' | 'registro' }) {
   })
 
   return (
-    <main className="grid min-h-dvh items-center gap-10 p-6 lg:grid-cols-2 lg:p-16">
+    <main className="relative grid min-h-dvh items-center gap-10 p-6 pt-16 lg:grid-cols-2 lg:p-16">
+      <InterruptorTema className="absolute top-4 right-6" />
       <div className="max-w-xl">
         <p className="text-2xl font-black tracking-tight">CV-MASTER</p>
         <h1 className="mt-6 text-4xl font-extrabold tracking-tight lg:text-6xl">Un perfil. Un CV para cada postulación.</h1>
@@ -35,7 +37,7 @@ export function Acceso({ modo }: { modo: 'login' | 'registro' }) {
           Registra tus estudios, experiencia y proyectos una sola vez. Elige qué va en cada CV y descárgalo en PDF.
         </p>
       </div>
-      <form onSubmit={enviar} noValidate className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 sm:p-8 lg:justify-self-center">
+      <form onSubmit={enviar} noValidate className="w-full max-w-md space-y-4 rounded-2xl bg-papel p-6 sm:p-8 lg:justify-self-center">
         <h2 className="text-2xl font-extrabold">{nuevo ? 'Crear cuenta' : 'Iniciar sesión'}</h2>
         {nuevo && (
           <Campo label="Nombre completo" error={e.nombre?.message}>

@@ -17,7 +17,7 @@ export function Cabecera({ titulo, detalle, children }: { titulo: string; detall
 
 export function Aviso({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-lg border border-rojo/30 bg-red-50 px-4 py-3 text-sm text-rojo">
+    <p role="alert" className="rounded-lg border border-rojo/30 bg-rojo/10 px-4 py-3 text-sm text-rojo">
       {children}
     </p>
   )
@@ -74,7 +74,7 @@ export function Dialogo({ titulo, alCerrar, children }: { titulo: string; alCerr
         alCerrar()
         setTimeout(() => ref.current && !ref.current.open && ref.current.showModal())
       }}
-      className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-2xl p-6 text-tinta backdrop:bg-tinta/50"
+      className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-2xl bg-papel p-6 text-tinta backdrop:bg-black/60"
     >
       <h2 className="mb-4 text-xl font-extrabold">{titulo}</h2>
       {children}

@@ -140,3 +140,22 @@ export type Sesion = { token: string; usuario: Usuario }
 export type ListaCvs = { cvs: CvResumen[]; limite: number | null }
 export type Avance = { porcentaje: number; secciones: { clave: string; completa: boolean }[] }
 export type Dashboard = { perfil: Perfil; recientes: CvResumen[]; totalCvs: number; limite: number | null; avance: Avance }
+
+// --- Documentos subidos ---
+/** RESPALDO: certificado o constancia. VISTA: imagen o PDF que se ve en la tarjeta. */
+export const ROLES_DOCUMENTO = ['RESPALDO', 'VISTA'] as const
+export type RolDocumento = (typeof ROLES_DOCUMENTO)[number]
+export const MAX_ARCHIVO_MB = 8
+/** Recursos del perfil que admiten documentos (ruta de la API → tipo). */
+export const RUTAS_DOCUMENTO = {
+  estudios: 'ESTUDIO',
+  experiencias: 'EXPERIENCIA',
+  proyectos: 'PROYECTO',
+  habilidades: 'HABILIDAD',
+  idiomas: 'IDIOMA',
+  certificados: 'CERTIFICADO',
+} as const satisfies Record<string, TipoItem>
+export type RutaDocumento = keyof typeof RUTAS_DOCUMENTO
+export type DocumentoMeta = { id: string; tipo: TipoItem; itemId: string; rol: RolDocumento; nombre: string; mime: string; tamano: number }
+/** Respuesta de la lectura con IA: solo los campos que encontró. */
+export type LecturaIa = { campos: Record<string, string | string[]> }
