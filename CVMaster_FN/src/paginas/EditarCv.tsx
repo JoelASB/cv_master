@@ -90,7 +90,7 @@ function Editor({ maestro: inicial, cv }: { maestro: Maestro; cv?: Cv }) {
     const a = items.findIndex((i) => i.tipo === tipo && i.itemId === id)
     const b = items.findIndex((i) => i.tipo === tipo && i.itemId === vecino)
     const copia = [...items]
-    ;[copia[a], copia[b]] = [copia[b], copia[a]]
+      ;[copia[a], copia[b]] = [copia[b], copia[a]]
     cambiar(copia)
   }
 
